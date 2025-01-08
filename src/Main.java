@@ -148,6 +148,28 @@ public class Main {
         // This is the client code
         // Uncomment the following lines to test the class which you would like to test
 
+        BankAccount account = new BankAccount(500);
+        
+        BaseTransaction deposit = new DepositTransaction(200);
+        BaseTransaction withdrawal = new WithdrawalTransaction(300);
+        BaseTransaction largeWithdrawal = new WithdrawalTransaction(700);
+
+        try {
+            deposit.apply(account);
+            deposit.printTransactionDetails();
+            System.out.println("Balance after deposit: " + account.getBalance());
+
+            withdrawal.apply(account);
+            withdrawal.printTransactionDetails();
+            System.out.println("Balance after withdrawal: " + account.getBalance());
+            
+            largeWithdrawal.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        
+        System.out.println("Final Balance: " + account.getBalance());
+
         // testTransaction1()
         // testTransaction2()
         // testTransaction3()

@@ -22,9 +22,20 @@ public class DepositTrasaction extends BaseTransaction {
         System.out.println("Deposit Trasaction: "+this.toString());
     }
 
+    @Override
     public void apply(BankAccount ba){
         double curr_balance = ba.getBalance();
         double new_balance = curr_balance + getAmount();
         ba.setBalance(new_balance);
+    }
+    @Override
+    public boolean reverse(BankAccount ba) {
+        if (ba.getBalance() >= amount) {
+            ba.withdraw(amount);
+            System.out.println("Deposit of " + amount + " reversed.");
+            return true;
+        }
+        System.out.println("Insufficient balance to reverse deposit.");
+        return false;
     }
 }

@@ -30,12 +30,26 @@ public class WithdrawalTransaction extends BaseTransaction {
     /*
     Oportunity for assignment: implementing different form of withdrawal
      */
-    public void apply(BankAccount ba) {
-        double curr_balance = ba.getBalance();
-        if (curr_balance > getAmount()) {
-            double new_balance = curr_balance - getAmount();
-            ba.setBalance(new_balance);
+    @Override
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        if (ba.getBalance() >= amount) {
+            ba.withdraw(amount);
+            System.out.println("Withdrawal of " + amount + " applied.");
+        } else if (ba.getBalance() > 0) {
+            double availableAmount = ba.getBalance();
+            ba.withdraw(availableAmount);
+            System.out.println("Partial withdrawal of " + availableAmount + " applied. Shortfall: " + (amount - availableAmount));
+        } else {
+            throw new InsufficientFundsException("Insufficient balance for withdrawal.");
         }
+    }
+
+    }
+    @Override
+    public boolean reverse(BankAccount ba) {
+        ba.deposit(amount);
+        System.out.println("Withdrawal of " + amount + " reversed.");
+        return true;
     }
 
     /*
