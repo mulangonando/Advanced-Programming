@@ -28,6 +28,8 @@ public abstract class BaseTransaction implements TransactionInterface {
      * getAmount()
      * @return integer
      */
+
+     @Override
     public double getAmount() {
         return amount; // Because we are dealing with Value types we need not worry about what we return
     }
@@ -36,16 +38,38 @@ public abstract class BaseTransaction implements TransactionInterface {
      * getDate()
      * @return Calendar Object
      */
+
+     @Override
     public Calendar getDate() {
 //        return date;    // Because we are dealing with Reference types we need to judiciously copy what our getters return
         return (Calendar) date.clone(); // Defensive copying or Judicious Copying
     }
 
     // Method to get a unique identifier for the transaction
+    @Override
     public String getTransactionID(){
         return  transactionID;
     }
     // Method to print a transaction receipt or details
-    public abstract void printTransactionDetails();
-    public abstract void apply(BankAccount ba);
+    @Override
+    public abstract void printTransactionDetails(){
+        System.out.println("Transaction ID: " + transactionID);
+        System.out.println("Date: " + date.getTime());
+        System.out.println("Amount: " + amount);
+    }
+    @Override
+    public abstract void apply(BankAccount ba){
+        // Default implementation: Just prints a message
+        System.out.println("Applying base transaction...");
+    }
+    @Override
+    public boolean reverse(BankAccount ba) {
+        System.out.println("Reverse not supported for base transaction.");
+        return false;
+    }
+    @Override
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        // Default implementation: Just prints a message
+        System.out.println("Applying base transaction...");
+    }
 }
