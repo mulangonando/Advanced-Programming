@@ -3,7 +3,8 @@ A Repository for Programming Exercises and Assignments in Advanced Programming
 # Advanced Programming Assignment 1
 
 **Course:** object oriented programming 2 
-**Lecturer:** phillip kimonyi  
+**Name:** phillip kimonyi  
+regno: SCT212-0057/2024
 **Semester:** Sept–Dec 2024
 
 This project implements a simple **Bank Transaction System** in Java to demonstrate key **Advanced Object-Oriented Programming** concepts including:
