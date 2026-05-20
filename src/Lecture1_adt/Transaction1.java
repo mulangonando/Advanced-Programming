@@ -10,7 +10,7 @@ import java.util.Calendar;
 public class Transaction1 {
     public int amount;
     public Calendar date;
-
+        //we need to introduce a method to  and make the fields private to prevent external modification
     public Transaction1(int amount, Calendar date) {
         this.amount = amount;
         this.date = (Calendar) date.clone();

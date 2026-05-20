@@ -20,7 +20,7 @@ public abstract class BaseTransaction implements TransactionInterface {
     public BaseTransaction(int amount, @NotNull Calendar date)  {
         this.amount = amount;
         this.date = (Calendar) date.clone();
-        int uniq = (int) Math.random()*10000;
+        int uniq = (int)(Math.random()*10000);
         transactionID = date.toString()+uniq;
     }
 
@@ -37,8 +37,7 @@ public abstract class BaseTransaction implements TransactionInterface {
      * @return Calendar Object
      */
     public Calendar getDate() {
-//        return date;    // Because we are dealing with Reference types we need to judiciously copy what our getters return
-        return (Calendar) date.clone(); // Defensive copying or Judicious Copying
+                return (Calendar) date.clone(); // Defensive copying or Judicious Copying
     }
 
     // Method to get a unique identifier for the transaction
@@ -46,6 +45,9 @@ public abstract class BaseTransaction implements TransactionInterface {
         return  transactionID;
     }
     // Method to print a transaction receipt or details
+        // Abstract method to be implemented by subclasses for specific transaction details
     public abstract void printTransactionDetails();
-    public abstract void apply(BankAccount ba);
+    // Abstract method to apply the transaction to a BankAccount, to be implemented by subclasses
+    public abstract void apply(BankAccount ba)
+    throws InsufficientFundsException;
 }
