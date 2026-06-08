@@ -1,51 +1,71 @@
 package Lecture4_interfaces_abstract_classes;
 
 import org.jetbrains.annotations.NotNull;
-
 import java.util.Calendar;
 
-public abstract class BaseTransaction implements TransactionInterface {
+public class BaseTransaction implements TransactionInterface {
     private final int amount;
     private final Calendar date;
     private final String transactionID;
 
     /**
-     * Lecture1_adt.TransactionInterface Constructor
-     * @param amount in an integer
+     * BaseTransaction Constructor
+     * @param amount an integer
      * @param date: Not null, and must be a Calendar object
-     * @return void
-     * Instialises the field, attributes of a transaction
-     * Creates a object of this
+     * Initializes the fields, attributes of a transaction
      */
     public BaseTransaction(int amount, @NotNull Calendar date)  {
         this.amount = amount;
         this.date = (Calendar) date.clone();
-        int uniq = (int) Math.random()*10000;
-        transactionID = date.toString()+uniq;
+        int uniq = (int) (Math.random() * 10000);
+        this.transactionID = date.toString() + uniq;
     }
 
     /**
      * getAmount()
-     * @return integer
+     * @return double representation of the amount
      */
+    @Override
     public double getAmount() {
-        return amount; // Because we are dealing with Value types we need not worry about what we return
+        return (double) amount;
     }
 
     /**
      * getDate()
-     * @return Calendar Object
+     * @return Calendar Object (defensively copied)
      */
+    @Override
     public Calendar getDate() {
-//        return date;    // Because we are dealing with Reference types we need to judiciously copy what our getters return
-        return (Calendar) date.clone(); // Defensive copying or Judicious Copying
+        return (Calendar) date.clone();
     }
 
-    // Method to get a unique identifier for the transaction
-    public String getTransactionID(){
-        return  transactionID;
+    /**
+     * getTransactionID()
+     * @return Unique identifier string for the transaction
+     */
+    @Override
+    public String getTransactionID() {
+        return transactionID;
     }
-    // Method to print a transaction receipt or details
-    public abstract void printTransactionDetails();
-    public abstract void apply(BankAccount ba);
+
+    /**
+     * printTransactionDetails()
+     * Prints out the details of this base transaction.
+     */
+    public void printTransactionDetails() {
+        System.out.println("--- Transaction Receipt ---");
+        System.out.println("Transaction ID: " + getTransactionID());
+        System.out.println("Transaction Date: " + getDate().getTime());
+        System.out.println("Transaction Amount: $" + getAmount());
+        System.out.println("---------------------------");
+    }
+
+    /**
+     * apply(BankAccount ba)
+     * Applies the transaction on the bank account.
+     * Overridden in subclasses to perform specific withdrawal/deposit logic.
+     */
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        System.out.println("BaseTransaction applied: no financial adjustments made to account.");
+    }
 }
