@@ -1,0 +1,47 @@
+import java.util.Calendar;
+
+// The core interface required by Question 1
+interface TransactionInterface {
+    double getAmount();
+    Calendar getDate();
+    String getTransactionID();
+    void printTransactionDetails();
+    void apply(BankAccount ba) throws InsufficientFundsException;
+}
+
+// Simulated BankAccount class to allow transactions to function
+class BankAccount {
+    private double balance;
+    private final String accountNumber;
+
+    public BankAccount(String accountNumber, double initialBalance) {
+        this.accountNumber = accountNumber;
+        this.balance = initialBalance;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public void deposit(double amount) {
+        if (amount > 0) {
+            this.balance += amount;
+        }
+    }
+
+    public void withdraw(double amount) throws InsufficientFundsException {
+        if (amount > this.balance) {
+            throw new InsufficientFundsException("Cannot withdraw " + amount + ". Insufficient funds.");
+        }
+        this.balance -= amount;
+    }
+
+    // Direct setter used exclusively for reversing transactions
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
+}
