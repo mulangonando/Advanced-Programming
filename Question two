@@ -1,0 +1,113 @@
+// Deposit Transaction - Irreversible
+class DepositTransaction extends BaseTransaction {
+
+    public DepositTransaction(double amount) {
+        super(amount);
+    }
+
+    @Override
+    public void apply(BankAccount ba) {
+        ba.deposit(this.amount);
+        System.out.println("[DEPOSIT] Successfully credited $" + amount + " to account " + ba.getAccountNumber());
+    }
+
+    @Override
+    public void printTransactionDetails() {
+        super.printTransactionDetails();
+        System.out.println("Type:   DEPOSIT (Irreversible)");
+        System.out.println("---------------------------");
+    }
+}
+
+// Withdrawal Transaction - Reversible & Custom Overloaded Logic
+class WithdrawalTransaction extends BaseTransaction {
+    private boolean isReversed = false;
+    private BankAccount associatedAccount; // Kept track of to facilitate the reverse() function
+    private double partialUnpaidAmount = 0.0; // Tracks amount not withdrawn if balance was partial
+
+    public WithdrawalTransaction(double amount) {
+        super(amount);
+    }
+
+    // Standard apply() using 'throws' keyword
+    @Override
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        this.associatedAccount = ba;
+        ba.withdraw(this.amount); // Will throw InsufficientFundsException if balance is low
+        System.out.println("[WITHDRAWAL] Successfully debited $" + amount + " from account " + ba.getAccountNumber());
+    }
+
+    /**
+     * Overloaded apply method: Checks if balance > 0.
+     * If balance < withdrawal amount, cleans out the account and records the deficit.
+     * Uses internal try-catch-finally blocks as instructed.
+     */
+    public void apply(BankAccount ba, boolean allowPartialWithdrawal) {
+        this.associatedAccount = ba;
+        
+        if (!allowPartialWithdrawal) {
+            try {
+                apply(ba);
+            } catch (InsufficientFundsException e) {
+                System.out.println("[TRY-CATCH] Standard handling: " + e.getMessage());
+            }
+            return;
+        }
+
+        // Logic for partial withdrawal
+        double currentBalance = ba.getBalance();
+        
+        try {
+            if (currentBalance <= 0) {
+                throw new InsufficientFundsException("Account empty. Cannot perform partial withdrawal.");
+            } else if (currentBalance < this.amount) {
+                // Scenario: 0 < currentBalance < withdrawal amount
+                this.partialUnpaidAmount = this.amount - currentBalance;
+                System.out.println("[PARTIAL] Insufficient for total. Attempting to withdraw remaining balance: $" + currentBalance);
+                
+                // Withdraw everything available
+                ba.withdraw(currentBalance); 
+            } else {
+                // Balance is completely fine
+                apply(ba);
+            }
+        } catch (InsufficientFundsException e) {
+            System.err.println("[CATCH] Error during execution: " + e.getMessage());
+        } finally {
+            System.out.println("[FINALLY] Post-Transaction Assessment -> Current Bank Balance: $" + ba.getBalance());
+            if (this.partialUnpaidAmount > 0) {
+                System.out.println("[FINALLY] Alert: Record of unpaid deficit kept: $" + this.partialUnpaidAmount);
+            }
+        }
+    }
+
+    // Reverse mechanism required by Question 2
+    public boolean reverse() {
+        if (isReversed) {
+            System.out.println("[REVERSAL] Transaction was already reversed.");
+            return false;
+        }
+        if (associatedAccount == null) {
+            System.out.println("[REVERSAL] Failure: This transaction was never applied to an account.");
+            return false;
+        }
+
+        // Calculate what was originally taken out
+        double amountToRestore = this.amount - this.partialUnpaidAmount;
+        associatedAccount.setBalance(associatedAccount.getBalance() + amountToRestore);
+        this.isReversed = true;
+        System.out.println("[REVERSAL] Success! Restored $" + amountToRestore + " back to account.");
+        return true;
+    }
+
+    @Override
+    public void printTransactionDetails() {
+        super.printTransactionDetails();
+        System.out.println("Type:   WITHDRAWAL");
+        System.out.println("Status: " + (isReversed ? "REVERSED" : "ACTIVE"));
+        if (partialUnpaidAmount > 0) {
+            System.out.println("Note:   Partial Shortfall of $" + partialUnpaidAmount + " recorded.");
+        }
+        System.out.println("---------------------------");
+    }
+}

@@ -1,0 +1,9 @@
+/**
+ * Custom Java Exception class to handle NSF scenarios.
+ * Inheriting from Exception makes it a checked exception.
+ */
+class InsufficientFundsException extends Exception {
+    public InsufficientFundsException(String message) {
+        super(message);
+    }
+}

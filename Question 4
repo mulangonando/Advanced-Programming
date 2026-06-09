@@ -1,0 +1,65 @@
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("=== INITIALIZING TRANSACTION TEST CLIENT ===\n");
+
+        // 1. Setup a Test Account
+        BankAccount account = new BankAccount("987654321", 500.00);
+        System.out.println("Initial Account Balance: $" + account.getBalance());
+        System.out.println("============================================\n");
+
+        // 2. Test standard Polymorphism via base reference types
+        BaseTransaction baseDeposit = new DepositTransaction(250.00);
+        BaseTransaction baseWithdraw = new WithdrawalTransaction(100.00);
+
+        try {
+            // Processing transactions via polymorphism
+            baseDeposit.apply(account);
+            baseWithdraw.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception caught: " + e.getMessage());
+        }
+
+        baseDeposit.printTransactionDetails();
+        baseWithdraw.printTransactionDetails();
+        System.out.println("Balance after regular operations: $" + account.getBalance());
+        System.out.println("============================================\n");
+
+        // 3. Testing Question 4 specific Hint: Type Casting back to Base class object
+        System.out.println("--- Testing Hint: Subtype Type Casting to Base Class ---");
+        WithdrawalTransaction concreteWithdrawal = new WithdrawalTransaction(50.00);
+        
+        // Explicitly casting subtype up to base type
+        BaseTransaction castedBase = (BaseTransaction) concreteWithdrawal;
+        
+        try {
+            // Testing the apply method of the base class object pointer
+            castedBase.apply(account); 
+        } catch (InsufficientFundsException e) {
+            System.out.println(e.getMessage());
+        }
+        castedBase.printTransactionDetails();
+        System.out.println("============================================\n");
+
+        // 4. Testing Question 2: Reversal Logic
+        System.out.println("--- Testing Reversal functionality ---");
+        // Reversing the withdrawal via the concrete reference object
+        concreteWithdrawal.reverse();
+        System.out.println("Account Balance after Reversal: $" + account.getBalance());
+        System.out.println("============================================\n");
+
+        // 5. Testing Question 3: Overloaded Partial Withdrawal with try-catch-finally
+        System.out.println("--- Testing Overloaded Partial Withdrawal Logic ---");
+        System.out.println("Current Balance is: $" + account.getBalance()); // Should be ~650
+        
+        WithdrawalTransaction highWithdrawal = new WithdrawalTransaction(1000.00);
+        
+        // Execute the overloaded function instructing a partial wipeout handling
+        System.out.println("Executing $1000 withdrawal with partial capability enabled...");
+        highWithdrawal.apply(account, true);
+
+        System.out.println("\nPrinting details of partial withdrawal:");
+        highWithdrawal.printTransactionDetails();
+        
+        System.out.println("Final checking account balance: $" + account.getBalance());
+    }
+}
