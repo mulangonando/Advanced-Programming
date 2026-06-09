@@ -1,4 +1,5 @@
 import Lecture1_adt.*; // Import all classes from Lecture1_adt package to be used in this client code
+import Lecture4_interfaces_abstract_classes.*;
 
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -144,6 +145,98 @@ public class Main {
     }
 
 
+    public static void testLecture4Transactions() {
+        System.out.println("\n==================================================");
+        System.out.println("         TESTING LECTURE 4 TRANSACTIONS           ");
+        System.out.println("==================================================");
+
+        // 1. Create a BankAccount with a starting balance
+        BankAccount account = new BankAccount(500.0);
+        System.out.println("Created BankAccount with initial balance: $" + account.getBalance());
+
+        // 2. Test DepositTransaction
+        Calendar d1 = new GregorianCalendar(2026, Calendar.JUNE, 9);
+        DepositTransaction deposit = new DepositTransaction(200, d1);
+        System.out.println("\nApplying Deposit of $200...");
+        deposit.apply(account);
+        deposit.printTransactionDetails();
+
+        // 3. Test WithdrawalTransaction (Successful Standard Withdrawal)
+        Calendar d2 = new GregorianCalendar(2026, Calendar.JUNE, 9);
+        WithdrawalTransaction withdrawal1 = new WithdrawalTransaction(150, d2);
+        System.out.println("\nApplying Withdrawal of $150 (standard)...");
+        try {
+            withdrawal1.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Caught Expected Exception: " + e.getMessage());
+        }
+        withdrawal1.printTransactionDetails();
+
+        // 4. Test Reversal of WithdrawalTransaction
+        System.out.println("\nReversing the $150 Withdrawal...");
+        withdrawal1.reverse();
+        System.out.println("Balance after reversal: $" + account.getBalance());
+
+        // Try to reverse again to check idempotency/prevention of double reversal
+        System.out.println("Attempting to reverse the withdrawal again...");
+        withdrawal1.reverse();
+
+        // 5. Test WithdrawalTransaction (Insufficient Funds - Exception Thrown)
+        WithdrawalTransaction withdrawalTooBig = new WithdrawalTransaction(1000, d2);
+        System.out.println("\nApplying Withdrawal of $1000 (exceeds balance)...");
+        try {
+            withdrawalTooBig.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Caught Expected Exception for insufficient funds: " + e.getMessage());
+        }
+        withdrawalTooBig.printTransactionDetails();
+
+        // 6. Test Overloaded apply() for partial withdrawal (when 0 < balance < withdrawal)
+        // Set balance to a value less than withdrawal amount but greater than 0
+        account.setBalance(300.0);
+        System.out.println("\nSet account balance to: $" + account.getBalance());
+        WithdrawalTransaction withdrawalPartial = new WithdrawalTransaction(500, d2);
+        System.out.println("Applying Withdrawal of $500 with partial option allowed...");
+        withdrawalPartial.apply(account, true);
+        withdrawalPartial.printTransactionDetails();
+
+        // Reverse the partial withdrawal to verify restoring exact withdrawn amount
+        System.out.println("\nReversing the partial withdrawal...");
+        withdrawalPartial.reverse();
+        System.out.println("Balance after partial reversal: $" + account.getBalance());
+
+        // 7. Test polymorphism and early/late binding
+        System.out.println("\n--- Testing Polymorphism and Dynamic Binding ---");
+        
+        // Map subclass objects to the BaseTransaction reference
+        BaseTransaction baseRef1 = deposit;
+        BaseTransaction baseRef2 = withdrawalTooBig;
+        
+        System.out.println("1) Casting DepositTransaction to BaseTransaction reference:");
+        try {
+            baseRef1.apply(account); // Late binding calls DepositTransaction.apply()
+        } catch (InsufficientFundsException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        
+        System.out.println("\n2) Casting WithdrawalTransaction to BaseTransaction reference (throws exception):");
+        try {
+            baseRef2.apply(account); // Late binding calls WithdrawalTransaction.apply()
+        } catch (InsufficientFundsException e) {
+            System.out.println("Caught exception via polymorphic BaseTransaction reference call: " + e.getMessage());
+        }
+
+        // Test calling BaseTransaction's own apply()
+        BaseTransaction baseTx = new BaseTransaction(100, d2);
+        System.out.println("\n3) Direct execution of BaseTransaction.apply():");
+        try {
+            baseTx.apply(account); // Early binding calls BaseTransaction.apply()
+        } catch (InsufficientFundsException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        baseTx.printTransactionDetails();
+    }
+
     public static void main(String[] args) {
         // This is the client code
         // Uncomment the following lines to test the class which you would like to test
@@ -152,5 +245,6 @@ public class Main {
         // testTransaction2()
         // testTransaction3()
         // testTransaction4()
+        testLecture4Transactions();
     }
-}
+}
