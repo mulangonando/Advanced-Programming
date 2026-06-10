@@ -1,5 +1,7 @@
 import Lecture1_adt.*; // Import all classes from Lecture1_adt package to be used in this client code
 
+import Lecture4_interfaces_abstract_classes.*; // Import all classes for Assignment 1
+
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.ArrayList;
@@ -144,6 +146,172 @@ public class Main {
     }
 
 
+    // ========================================================================================
+    // ASSIGNMENT 1 - CLIENT TEST CODE (Question 4)
+    // Testing the functionality of DepositTransaction and WithdrawalTransaction
+    // ========================================================================================
+
+    /**
+     * Test the DepositTransaction class.
+     * Creates a BankAccount, applies a deposit, and prints details.
+     */
+    public static void testDepositTransaction() {
+        System.out.println("\n============================================");
+        System.out.println("  TEST: DepositTransaction ");
+        System.out.println("============================================\n");
+
+        // Create a BankAccount with an initial balance of 1000
+        BankAccount account = new BankAccount(1000);
+        System.out.println("Initial Account Balance: " + account.getBalance());
+
+        // Create a DepositTransaction of 500
+        Calendar date = new GregorianCalendar(2024, Calendar.OCTOBER, 15);
+        DepositTrasaction deposit = new DepositTrasaction(500, date);
+
+        // Print deposit transaction details
+        deposit.printTransactionDetails();
+
+        // Apply the deposit to the bank account
+        deposit.apply(account);
+        System.out.println("Balance After Deposit: " + account.getBalance());
+
+        System.out.println("\n--- Testing Polymorphism (Type Casting to BaseTransaction) ---");
+        // Type cast the DepositTransaction to BaseTransaction (early binding vs late binding)
+        BaseTransaction baseRef = deposit; // Upcasting: subtype -> base type
+        System.out.println("Calling apply() through BaseTransaction reference:");
+        // Late binding: even though baseRef is of type BaseTransaction,
+        // the overridden apply() in DepositTrasaction will be called at runtime
+        try {
+            baseRef.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        System.out.println("Balance After Second Deposit (via BaseTransaction ref): " + account.getBalance());
+
+        // Print details using the base reference (late binding for printTransactionDetails too)
+        baseRef.printTransactionDetails();
+    }
+
+    /**
+     * Test the WithdrawalTransaction class including:
+     * - Successful withdrawal
+     * - Withdrawal reversal
+     * - Withdrawal with insufficient funds (throws exception)
+     * - Overloaded apply with partial withdrawal (try-catch-finally)
+     */
+    public static void testWithdrawalTransaction() {
+        System.out.println("\n============================================");
+        System.out.println("  TEST: WithdrawalTransaction ");
+        System.out.println("============================================\n");
+
+        // Create a BankAccount with an initial balance of 1000
+        BankAccount account = new BankAccount(1000);
+        System.out.println("Initial Account Balance: " + account.getBalance());
+
+        // --- Test 1: Successful Withdrawal ---
+        System.out.println("\n--- Test 1: Successful Withdrawal ---");
+        Calendar date1 = new GregorianCalendar(2024, Calendar.OCTOBER, 20);
+        WithdrawalTransaction withdrawal1 = new WithdrawalTransaction(300, date1);
+        withdrawal1.printTransactionDetails();
+
+        try {
+            withdrawal1.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        System.out.println("Balance After Withdrawal: " + account.getBalance());
+
+        // --- Test 2: Reversal of Withdrawal ---
+        System.out.println("\n--- Test 2: Reversing the Withdrawal ---");
+        boolean reversed = withdrawal1.reverse();
+        System.out.println("Reversal Successful: " + reversed);
+        System.out.println("Balance After Reversal: " + account.getBalance());
+
+        // --- Test 3: Withdrawal with Insufficient Funds (using throws) ---
+        System.out.println("\n--- Test 3: Withdrawal with Insufficient Funds (throws) ---");
+        Calendar date2 = new GregorianCalendar(2024, Calendar.NOVEMBER, 5);
+        WithdrawalTransaction withdrawal2 = new WithdrawalTransaction(5000, date2);
+
+        try {
+            withdrawal2.apply(account); // This should throw InsufficientFundsException
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception Caught: " + e.getMessage());
+            System.out.println("Shortfall Amount: " + e.getShortfall());
+        }
+        System.out.println("Balance After Failed Withdrawal: " + account.getBalance());
+
+        // --- Test 4: Overloaded apply() - Partial Withdrawal with try-catch-finally ---
+        System.out.println("\n--- Test 4: Partial Withdrawal (Overloaded apply with try-catch-finally) ---");
+        BankAccount account2 = new BankAccount(200);
+        System.out.println("Account2 Initial Balance: " + account2.getBalance());
+
+        Calendar date3 = new GregorianCalendar(2024, Calendar.NOVEMBER, 10);
+        WithdrawalTransaction withdrawal3 = new WithdrawalTransaction(500, date3);
+
+        // Use the overloaded apply() method which handles partial withdrawals
+        withdrawal3.apply(account2, true);
+        System.out.println("Account2 Balance After Partial Withdrawal: " + account2.getBalance());
+        System.out.println("Amount Not Withdrawn: " + withdrawal3.getAmountNotWithdrawn());
+
+        // --- Test 5: Overloaded apply() on Zero Balance Account ---
+        System.out.println("\n--- Test 5: Withdrawal on Zero Balance Account ---");
+        BankAccount account3 = new BankAccount(0);
+        System.out.println("Account3 Initial Balance: " + account3.getBalance());
+
+        Calendar date4 = new GregorianCalendar(2024, Calendar.DECEMBER, 1);
+        WithdrawalTransaction withdrawal4 = new WithdrawalTransaction(100, date4);
+        withdrawal4.apply(account3, true);
+        System.out.println("Account3 Balance: " + account3.getBalance());
+
+        // --- Test 6: Polymorphism - Type casting WithdrawalTransaction to BaseTransaction ---
+        System.out.println("\n--- Test 6: Polymorphism (Type Casting to BaseTransaction) ---");
+        BankAccount account4 = new BankAccount(2000);
+        System.out.println("Account4 Initial Balance: " + account4.getBalance());
+
+        Calendar date5 = new GregorianCalendar(2024, Calendar.DECEMBER, 15);
+        WithdrawalTransaction withdrawal5 = new WithdrawalTransaction(400, date5);
+
+        // Upcast to BaseTransaction
+        BaseTransaction baseRef = withdrawal5;
+        System.out.println("Calling apply() through BaseTransaction reference:");
+        // Late binding: the overridden apply() in WithdrawalTransaction will be called
+        try {
+            baseRef.apply(account4);
+        } catch (Exception e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        System.out.println("Account4 Balance After Withdrawal (via BaseTransaction ref): " + account4.getBalance());
+
+        // Print details using the base reference
+        baseRef.printTransactionDetails();
+    }
+
+    /**
+     * Test BaseTransaction directly to show the difference in apply() behavior
+     * compared to the subclasses.
+     */
+    public static void testBaseTransaction() {
+        System.out.println("\n============================================");
+        System.out.println("  TEST: BaseTransaction (Superclass) ");
+        System.out.println("============================================\n");
+
+        BankAccount account = new BankAccount(1500);
+        System.out.println("Initial Account Balance: " + account.getBalance());
+
+        Calendar date = new GregorianCalendar(2024, Calendar.OCTOBER, 10);
+        BaseTransaction baseTxn = new BaseTransaction(750, date);
+
+        // Apply the base transaction - should NOT modify the balance
+        try {
+            baseTxn.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+        System.out.println("Balance After BaseTransaction apply(): " + account.getBalance());
+        System.out.println("(Note: BaseTransaction.apply() does NOT modify the balance)\n");
+    }
+
+
     public static void main(String[] args) {
         // This is the client code
         // Uncomment the following lines to test the class which you would like to test
@@ -152,5 +320,15 @@ public class Main {
         // testTransaction2()
         // testTransaction3()
         // testTransaction4()
+
+        // ===== Assignment 1 Test Code =====
+        // Test the BaseTransaction superclass behavior
+        testBaseTransaction();
+
+        // Test the DepositTransaction subclass (Q1 & Q4)
+        testDepositTransaction();
+
+        // Test the WithdrawalTransaction subclass (Q1, Q2, Q3 & Q4)
+        testWithdrawalTransaction();
     }
 }
