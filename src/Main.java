@@ -1,4 +1,5 @@
 import Lecture1_adt.*; // Import all classes from Lecture1_adt package to be used in this client code
+import Lecture4_interfaces_abstract_classes.*; // Import Lecture 4 assignment files
 
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -8,7 +9,7 @@ import java.util.List;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 /*
-* Client Code for accessing the Lecture1_adt.TransactionInterface.java module
+ * Client Code for accessing the Lecture1_adt.TransactionInterface.java module
  */
 public class Main {
 
@@ -56,8 +57,8 @@ public class Main {
         System.out.println("Lecture1_adt.TransactionInterface Date: \t "+modified_t.getDate().getTime());
 
         /* Please note that Although we have solved the problem of Transaction1
-        * And client code can no longer use the dot (.) operator to directly access the data
-        * There is still some exposure especially if we pass an object of a previous Transaction2 to create a new Transaction2 object
+         * And client code can no longer use the dot (.) operator to directly access the data
+         * There is still some exposure especially if we pass an object of a previous Transaction2 to create a new Transaction2 object
          */
 
     }
@@ -143,14 +144,75 @@ public class Main {
         // Please Take a look at all the 12 transaction now and compare with the outputs of the Transaction3 class
     }
 
+    /**
+     * Question 4: Client Code to test Assignment 1 functionality
+     */
+    public static void testAssignmentOne() {
+        System.out.println("========== RUNNING ASSIGNMENT 1 TEST CODE ==========");
+
+        // 1. Setup account and common date object
+        BankAccount account = new BankAccount(5000.0);
+        Calendar now = new GregorianCalendar();
+
+        System.out.println("Initial Bank Account Balance: " + account.getBalance());
+
+        // 2. Instantiate Subclass Objects
+        DepositTrasaction deposit = new DepositTrasaction(2000, now);
+        WithdrawalTransaction withdrawal1 = new WithdrawalTransaction(3000, now);
+        WithdrawalTransaction withdrawal2 = new WithdrawalTransaction(6000, now); // Will cause exception
+        WithdrawalTransaction partialWithdrawal = new WithdrawalTransaction(8000, now); // For overloaded test
+
+        // 3. Type casting / Mapping subtype objects to the base type object (Upcasting)
+        BaseTransaction baseDeposit = (BaseTransaction) deposit;
+        BaseTransaction baseWithdrawal1 = (BaseTransaction) withdrawal1;
+        BaseTransaction baseWithdrawal2 = (BaseTransaction) withdrawal2;
+
+        try {
+            // 4. Apply Deposit via Base type mapping
+            System.out.println("\n--- Executing Deposit ---");
+            baseDeposit.apply(account);
+            baseDeposit.printTransactionDetails();
+            System.out.println("Balance after Deposit: " + account.getBalance());
+
+            // 5. Apply valid Withdrawal via Base type mapping
+            System.out.println("\n--- Executing Valid Withdrawal ---");
+            baseWithdrawal1.apply(account);
+            baseWithdrawal1.printTransactionDetails();
+            System.out.println("Balance after Withdrawal 1: " + account.getBalance());
+
+            // 6. Test Reversal on the successful withdrawal
+            System.out.println("\n--- Testing Reversal on Withdrawal 1 ---");
+            withdrawal1.reverse();
+            System.out.println("Balance after Reversal: " + account.getBalance());
+
+            // 7. Apply invalid Withdrawal (Should throw InsufficientFundsException)
+            System.out.println("\n--- Executing Invalid Withdrawal (Expect Exception) ---");
+            baseWithdrawal2.apply(account); // This line will jump to the catch block
+
+        } catch (InsufficientFundsException e) {
+            System.out.println("Successfully caught handled exception: " + e.getMessage());
+        }
+
+        // 8. Test Overloaded apply method (Partial withdrawal scenario)
+        System.out.println("\n--- Executing Overloaded Apply (Partial Withdrawal Option) ---");
+        System.out.println("Current Account Balance before partial: " + account.getBalance());
+
+        // Attempting to withdraw 8000 when balance is less than that but greater than 0
+        partialWithdrawal.apply(account, true);
+        partialWithdrawal.printTransactionDetails();
+        System.out.println("Final Account Balance after partial withdrawal loop: " + account.getBalance());
+
+        System.out.println("====================================================");
+    }
 
     public static void main(String[] args) {
-        // This is the client code
-        // Uncomment the following lines to test the class which you would like to test
+        // Run assignment test execution
+        testAssignmentOne();
 
-        // testTransaction1()
-        // testTransaction2()
-        // testTransaction3()
-        // testTransaction4()
+        // Uncomment the following lines to run historical lecture tests if needed
+        // testTransaction1();
+        // testTransaction2();
+        // testTransaction3();
+        // testTransaction4();
     }
 }
