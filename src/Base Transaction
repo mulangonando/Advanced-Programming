@@ -1,0 +1,86 @@
+import java.util.Calendar;
+import java.util.UUID;
+
+/**
+ * BaseTransaction is a concrete class implementing TransactionInterface.
+ */
+public class BaseTransaction implements TransactionInterface {
+
+    // ----- Fields -----
+    private final double amount;
+    private final Calendar date;
+    private final String transactionID;
+
+    // ----- Constructor -----
+
+    
+    public BaseTransaction(double amount, Calendar date) {
+        this.amount = amount;
+        this.date = date;
+        this.transactionID = UUID.randomUUID().toString();
+    }
+
+    // ----- Getters (Q1 required methods) -----
+
+    /**
+     * Returns the transaction amount.
+     * Early binding: resolved at compile time for BaseTransaction references.
+     */
+    @Override
+    public double getAmount() {
+        return amount;
+    }
+
+    /**
+     * Returns the transaction date.
+     */
+    @Override
+    public Calendar getDate() {
+        return date;
+    }
+
+    /**
+     * Returns the unique transaction ID.
+     */
+    @Override
+    public String getTransactionID() {
+        return transactionID;
+    }
+
+    // ----- Common transaction methods -----
+
+    /**
+     * Prints the details of this transaction to standard output.
+     */
+    @Override
+    public void printTransactionDetails() {
+        System.out.println("=== Transaction Details ===");
+        System.out.println("Transaction ID : " + transactionID);
+        System.out.printf ("Amount         : %.2f%n", amount);
+        System.out.printf ("Date           : %04d-%02d-%02d%n",
+            date.get(Calendar.YEAR),
+            date.get(Calendar.MONTH) + 1,   // Calendar months are 0-indexed
+            date.get(Calendar.DAY_OF_MONTH));
+        System.out.println("Type           : Base Transaction");
+        System.out.println("===========================");
+    }
+
+    /**
+     * Base implementation of apply().
+     *
+     * This implementation DIFFERS SUBSTANTIALLY from DepositTransaction and
+     * WithdrawalTransaction. Here we only log the transaction without modifying
+     * the bank account — simulating a "pending" or "record-only" transaction.
+     *
+     * Demonstrates EARLY BINDING: when called on a BaseTransaction reference,
+     * this method is resolved at compile time.
+     *
+     * @param ba the BankAccount on which to (not yet) apply the transaction
+     */
+    @Override
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        System.out.println("[BaseTransaction] Recording transaction " + transactionID
+            + " for account " + ba.getAccountID()
+            + " — no balance change (base behaviour).");
+    }
+}
