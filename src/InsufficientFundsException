@@ -1,0 +1,32 @@
+/**
+ * Custom exception thrown when a withdrawal exceeds the available balance.
+ * Extends Exception to make it a checked exception, requiring explicit handling.
+ */
+public class InsufficientFundsException extends Exception {
+
+    private double amountRequested;
+    private double amountAvailable;
+
+   
+    public InsufficientFundsException(double amountRequested, double amountAvailable) {
+        super(String.format(
+            "Insufficient funds: attempted to withdraw %.2f but only %.2f is available.",
+            amountRequested, amountAvailable
+        ));
+        this.amountRequested = amountRequested;
+        this.amountAvailable = amountAvailable;
+    }
+
+    public double getAmountRequested() {
+        return amountRequested;
+    }
+
+    public double getAmountAvailable() {
+        return amountAvailable;
+    }
+
+  
+    public double getShortfall() {
+        return amountRequested - amountAvailable;
+    }
+}
