@@ -8,23 +8,30 @@ public class DepositTrasaction extends BaseTransaction {
     public DepositTrasaction(int amount, @NotNull Calendar date){
         super(amount, date);
     }
-    private boolean checkDepositAmount(int amt){
-        if (amt < 0){
-           return false;
-        }
-        else{
-            return  true;
-        }
+
+    private boolean isValidDepositAmount() {
+        return getAmount() >= 0;
     }
 
-    // Method to print a transaction receipt or details
-    public void printTransactionDetails(){
-        System.out.println("Deposit Trasaction: "+this.toString());
+    @Override
+    public void printTransactionDetails() {
+        System.out.println("Deposit Transaction Details:");
+        System.out.println("  ID: " + getTransactionID());
+        System.out.println("  Date: " + getDate().getTime());
+        System.out.println("  Amount: " + getAmount());
     }
 
-    public void apply(BankAccount ba){
-        double curr_balance = ba.getBalance();
-        double new_balance = curr_balance + getAmount();
-        ba.setBalance(new_balance);
+    @Override
+    public void apply(BankAccount ba) {
+        if (ba == null) {
+            throw new IllegalArgumentException("BankAccount cannot be null");
+        }
+        if (!isValidDepositAmount()) {
+            System.out.println("Deposit failed: amount must be non-negative. Amount: " + getAmount());
+            return;
+        }
+        double newBalance = ba.getBalance() + getAmount();
+        ba.setBalance(newBalance);
+        System.out.println("DepositTransaction applied: new balance = " + newBalance);
     }
 }
