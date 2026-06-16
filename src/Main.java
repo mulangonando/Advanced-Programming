@@ -1,4 +1,5 @@
 import Lecture1_adt.*; // Import all classes from Lecture1_adt package to be used in this client code
+import Lecture4_interfaces_abstract_classes.*;
 
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -143,6 +144,58 @@ public class Main {
         // Please Take a look at all the 12 transaction now and compare with the outputs of the Transaction3 class
     }
 
+    public static void testAdvancedTransactions() {
+        BankAccount account = new BankAccount(500.0);
+        Calendar date = new GregorianCalendar();
+
+        System.out.println("\n--- BaseTransaction (generic) ---");
+        BaseTransaction genericTx = new BaseTransaction(100, date);
+        try {
+            genericTx.apply(account);
+        } catch (Exception e) {
+            System.out.println("Error applying generic transaction: " + e.getMessage());
+        }
+        genericTx.printTransactionDetails();
+        System.out.println("Balance after generic transaction: " + account.getBalance());
+
+        System.out.println("\n--- DepositTransaction ---");
+        DepositTrasaction deposit = new DepositTrasaction(200, date);
+        deposit.apply(account);
+        deposit.printTransactionDetails();
+        System.out.println("Balance after deposit: " + account.getBalance());
+
+        System.out.println("\n--- WithdrawalTransaction full withdraw ---");
+        WithdrawalTransaction withdrawal = new WithdrawalTransaction(800, date);
+        try {
+            withdrawal.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Expected exception: " + e.getMessage());
+        }
+        System.out.println("Balance after failed full withdrawal: " + account.getBalance());
+
+        System.out.println("\n--- WithdrawalTransaction partial withdraw ---");
+        try {
+            withdrawal.apply(account, true);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Unexpected exception: " + e.getMessage());
+        }
+        withdrawal.printTransactionDetails();
+        System.out.println("Balance after partial withdrawal: " + account.getBalance());
+
+        System.out.println("\n--- Reverse withdrawal ---");
+        if (withdrawal.reverse()) {
+            System.out.println("Balance after reversal: " + account.getBalance());
+        }
+
+        System.out.println("\n--- Polymorphism check ---");
+        BaseTransaction polymorphic = withdrawal;
+        try {
+            polymorphic.apply(account);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Polymorphic withdrawal error: " + e.getMessage());
+        }
+        System.out.println("Final account balance: " + account.getBalance());
+    }
 
     public static void main(String[] args) {
         // This is the client code
@@ -152,5 +205,6 @@ public class Main {
         // testTransaction2()
         // testTransaction3()
         // testTransaction4()
+        testAdvancedTransactions();
     }
 }
