@@ -1,0 +1,70 @@
+import java.util.Calendar;
+
+/**
+ * DepositTransaction represents an irreversible credit to a BankAccount.
+ *
+ * Design assumption (Q2): deposits are IRREVERSIBLE — no reverse() method.
+ *
+ * Demonstrates LATE BINDING / POLYMORPHISM:
+ *   When apply() is called on a TransactionInterface or BaseTransaction reference
+ *   that actually holds a DepositTransaction object, the JVM resolves the call
+ *   to THIS override at runtime — not the base-class version.
+ */
+public class DepositTransaction extends BaseTransaction {
+
+    // ----- Constructor -----
+
+    /**
+     * Creates a DepositTransaction.
+     *
+     * @param amount the amount to deposit (should be > 0)
+     * @param date   the date of the deposit
+     */
+    public DepositTransaction(double amount, Calendar date) {
+        super(amount, date);
+    }
+
+    // ----- Overridden methods -----
+
+    /**
+     * Prints deposit-specific details, then delegates to the superclass
+     * for common fields.
+     */
+    @Override
+    public void printTransactionDetails() {
+        System.out.println("=== Deposit Transaction Details ===");
+        System.out.println("Transaction ID : " + getTransactionID());
+        System.out.printf ("Deposit Amount : %.2f%n", getAmount());
+        System.out.printf ("Date           : %04d-%02d-%02d%n",
+            getDate().get(Calendar.YEAR),
+            getDate().get(Calendar.MONTH) + 1,
+            getDate().get(Calendar.DAY_OF_MONTH));
+        System.out.println("Reversible     : No");
+        System.out.println("===================================");
+    }
+
+    /**
+     * Applies the deposit by crediting the given BankAccount.
+     *
+     * LATE BINDING: this override is selected at runtime when the actual
+     * object is a DepositTransaction, regardless of the reference type used.
+     *
+     * Differs from BaseTransaction.apply() (which makes no balance change)
+     * and WithdrawalTransaction.apply() (which debits and may throw exceptions).
+     *
+     * @param ba the BankAccount to credit
+     */
+    @Override
+    public void apply(BankAccount ba) throws InsufficientFundsException {
+        System.out.printf("[DepositTransaction] Crediting %.2f to account %s.%n",
+            getAmount(), ba.getAccountID());
+
+        double balanceBefore = ba.getBalance();
+        ba.credit(getAmount());
+
+        System.out.printf("  Balance before : %.2f%n", balanceBefore);
+        System.out.printf("  Balance after  : %.2f%n", ba.getBalance());
+
+        printTransactionDetails();
+    }
+}
